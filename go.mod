@@ -1,6 +1,8 @@
 module tags.cncf.io/container-device-interface
 
-go 1.20
+go 1.21
+
+toolchain go1.24.6
 
 require (
 	github.com/fsnotify/fsnotify v1.5.1
@@ -15,10 +17,12 @@ require (
 
 require (
 	github.com/davecgh/go-spew v1.1.1 // indirect
+	github.com/moby/sys/capability v0.4.0 // indirect
 	github.com/opencontainers/selinux v1.10.0 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
-	github.com/syndtr/gocapability v0.0.0-20200815063812-42c35b437635 // indirect
 	golang.org/x/mod v0.19.0 // indirect
 )
 
 replace tags.cncf.io/container-device-interface/specs-go => ./specs-go
+
+replace github.com/opencontainers/runtime-tools => github.com/everzakov/runtime-tools v0.0.0-20251016185646-b425a4a232e8
