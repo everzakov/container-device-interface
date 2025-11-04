@@ -82,6 +82,16 @@ func (e *ContainerEdits) Apply(spec *oci.Spec) error {
 		specgen.AddMultipleProcessEnv(e.Env)
 	}
 
+	var (
+		uids []oci.LinuxIDMapping
+		gids []oci.LinuxIDMapping
+	)
+
+	if specHasUserNamespace(spec) {
+		uids = cloneIDMappings(spec.Linux.UIDMappings)
+		gids = cloneIDMappings(spec.Linux.GIDMappings)
+	}
+
 	for _, d := range e.DeviceNodes {
 		dn := DeviceNode{d}
 
@@ -89,7 +99,7 @@ func (e *ContainerEdits) Apply(spec *oci.Spec) error {
 		if err != nil {
 			return err
 		}
-		dev := dn.toOCI()
+		dev := dn.toOCI(uids, gids)
 		if dev.UID == nil && spec.Process != nil {
 			if uid := spec.Process.User.UID; uid > 0 {
 				dev.UID = &uid
@@ -114,15 +124,6 @@ func (e *ContainerEdits) Apply(spec *oci.Spec) error {
 	}
 
 	if len(e.Mounts) > 0 {
-		var (
-			uids []oci.LinuxIDMapping
-			gids []oci.LinuxIDMapping
-		)
-
-		if specHasUserNamespace(spec) {
-			uids = cloneIDMappings(spec.Linux.UIDMappings)
-			gids = cloneIDMappings(spec.Linux.GIDMappings)
-		}
 		for _, m := range e.Mounts {
 			specgen.RemoveMount(m.ContainerPath)
 			specgen.AddMount((&Mount{m}).toOCI(withMountIDMappings(uids, gids)))
